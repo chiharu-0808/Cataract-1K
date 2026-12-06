@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>白内障 AI の用途と眼科医の見方</title>
+<style>
+body{font-family:'Yu Gothic','Meiryo',sans-serif;font-size:10.3pt;line-height:1.6;margin:0;color:#111}
+h1{font-size:15pt;border-bottom:2px solid #333;padding-bottom:4px;margin-bottom:4px}
+h2{font-size:12.5pt;margin-top:20px;border-left:5px solid #2a6;padding-left:6px;page-break-after:avoid}
+h3{font-size:11pt;margin:14px 0 4px;page-break-after:avoid;border-bottom:1px dotted #999}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:9.2pt;page-break-inside:avoid}
+th,td{border:1px solid #999;padding:3px 5px;vertical-align:top}th{background:#eef}
+.q{margin:6px 0 8px 10px;padding:4px 8px;border-left:3px solid #4a7fc1;background:#f5f8fc;page-break-inside:avoid}
+.q .en{font-family:'Segoe UI','Arial',sans-serif;font-size:9.6pt;color:#123}
+.q .ja{font-size:9.6pt;color:#333;margin-top:2px}
+.q .src{font-size:8.5pt;color:#666;text-align:right}
+.meta{color:#555;font-size:9pt}.note{border:1px solid #c90;background:#fff8e8;padding:6px 8px;font-size:9.5pt;margin:8px 0}
+.guess{color:#8a4b00}.lab{display:inline-block;font-size:8.5pt;background:#e8f3ec;border:1px solid #9c9;border-radius:3px;padding:0 4px;margin-right:4px}
+.need{background:#f0f6ff;border:1px solid #9bd;padding:4px 8px;margin:6px 0;font-size:9.6pt}
+.gap{background:#fff3f3;border:1px solid #d99;padding:4px 8px;margin:6px 0;font-size:9.6pt}
+@page{size:A4;margin:14mm}
+</style></head><body>
+
+<h1>白内障手術の AI：どんな用途に向けた研究があり、眼科医はどう見ているか</h1>
+<p class="meta">2026-12-07 作成（Claude）。用途の分け方は、眼科医によるスコーピングレビュー Tjokrovonco ら 2026（185 本、2020〜2025 年 7 月）の 6 分野を土台にし、手術中の分野をさらに用途ごとに分けた。</p>
+
+<div class="note"><b>読み方</b>
+<ul style="margin:2px 0">
+<li>重要な文は <b>英語の原文 → 日本語訳 → ［引用キー p.ページ］</b>。原文は手元の PDF（Zhang 2026 だけは PMC の XML）で確かめた。日本語の報告書はそのまま引用した。</li>
+<li><span class="need"><b>ニーズ</b></span> は医師側が「何が欲しいか」、<span class="gap"><b>課題</b></span> は医師側が「何が足りないか」を書いた部分。</li>
+<li><span class="guess">【推測】</span> は論文に書かれていない Claude の解釈。</li>
+<li>使った医師側のレビュー・報告（著者の立場は papers/index.md の区分）：Tjokrovonco 2026（医者）、Zhang 2026（医者）、大鹿班 令和 3 年度報告書（医者中心の研究班）、Tabuchi 2024・2026 の 3 本（医者）、Xiang 2026（Stanford 眼科）、Morita 2020（混合）。</li>
+</ul></div>
+
+<h2>0. 用途の分け方と研究の量</h2>
+<p>Tjokrovonco ら（2026）は、白内障診療の流れに沿って 6 分野（CAICC）に分けた：</p>
+<div class="q"><div class="en">“The final synthesis included 185 studies: detection (n = 52), characterization (n = 50), personalized surgical planning (n = 27), intelligent surgery (n = 28), recovery (n = 24), and patient engagement (n = 4).”</div>
+<div class="ja">最終的に 185 本を統合した：検出（52 本）、評価・分類（50 本）、個別の手術計画（27 本）、手術中の AI（28 本）、回復（24 本）、患者とのやりとり（4 本）。</div>
+<div class="src">［2026_tjokrovonco_artificial p.1］</div></div>
+
+<table>
+<tr><th>時期</th><th>用途のカテゴリー</th><th>本数</th><th>主な中身</th><th>この PDF の節</th></tr>
+<tr><td rowspan="2">術前</td><td>A. 白内障の検出・重症度の分類</td><td>52＋50</td><td>眼底写真・細隙灯の画像から白内障の有無や程度</td><td>1</td></tr>
+<tr><td>B. 手術計画（眼内レンズの度数計算）</td><td>27</td><td>度数の計算式、術後の屈折の予測</td><td>2</td></tr>
+<tr><td rowspan="6">手術中<br>（28 本）</td><td>C1. 工程・手順の認識</td><td rowspan="5">28</td><td>いま何の工程か</td><td>3.1</td></tr>
+<tr><td>C2. 器具の検出・追跡、組織の領域分割</td><td>器具の位置・動き、瞳孔などの領域</td><td>3.2</td></tr>
+<tr><td>C3. 術中の警告・危険度・合併症の予測</td><td>危ない動き、後嚢破損の予測</td><td>3.3</td></tr>
+<tr><td>C4. 技能評価・教育</td><td>研修医の評価、フィードバック</td><td>3.4</td></tr>
+<tr><td>C5. 手術時間・残り時間の予測</td><td>手術室の管理</td><td>3.5</td></tr>
+<tr><td>C6. 患者・左右・レンズの取り違え防止</td><td>—（CAICC の外）</td><td>顔・左右・レンズを確かめる認証 AI（日本の研究）</td><td>3.6</td></tr>
+<tr><td>術後</td><td>D. 術後の結果の予測・合併症</td><td>24</td><td>視力の予測、後発白内障など</td><td>4</td></tr>
+<tr><td>全体</td><td>E. 患者とのやりとり</td><td>4</td><td>説明・チャットボット・遠隔の経過観察</td><td>4</td></tr>
+<tr><td>手術後の見返し</td><td>F. 動画の記録・検索・工程ごとの時間</td><td>—</td><td>手術動画の整理（CAICC では独立の分野になっていない）</td><td>5</td></tr>
+</table>
+<p class="meta">注意：このレビューは IEEE Xplore などを検索していないので、工学系の研究（手術中の分野に多い）は数が少なく見えている可能性がある：</p>
+<div class="q"><div class="en">“the search included PubMed, Scopus, the Cochrane Library, WorldCat, and the American Academy of Ophthalmology Meeting Archive but did not include IEEE Xplore, Embase, or Web of Science; relevant engineering or multidisciplinary studies may therefore have been missed.”</div>
+<div class="ja">検索は PubMed・Scopus・Cochrane Library・WorldCat・米国眼科学会の学会抄録集で行い、IEEE Xplore・Embase・Web of Science は含めなかった。そのため、関連する工学系や学際的な研究を見落としている可能性がある。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+
+<h3>分野ごとの「足りないもの」（レビューの表 2 の最後の列）</h3>
+<table>
+<tr><th>分野</th><th>English（原文のまま）</th><th>日本語訳</th></tr>
+<tr><td>検出</td><td>Generalizability across populations, devices, image quality, and real-world screening environments</td><td>患者集団・機器・画質・実際の検診の場面をまたいだ汎化性</td></tr>
+<tr><td>評価・分類</td><td>Standardized reference standards and progression from descriptive grading to clinically actionable prediction</td><td>標準化された正解の基準と、記述的な等級づけから臨床の行動につながる予測への発展</td></tr>
+<tr><td>手術計画</td><td>Prospective evaluation across diverse biometric platforms and complex subgroups</td><td>さまざまな眼軸長測定機器と難しい症例群での前向きの評価</td></tr>
+<tr><td><b>手術中</b></td><td><b>Real-time multicenter evaluation across surgeons, equipment, workflows, and case complexity</b></td><td><b>術者・機器・ワークフロー・症例の難しさをまたいだ、リアルタイムの多施設での評価</b></td></tr>
+<tr><td>回復</td><td>Standardized postoperative endpoints, longitudinal follow-up, and independent prospective validation</td><td>術後の評価項目の標準化、長期の経過観察、独立した前向きの検証</td></tr>
+<tr><td>患者</td><td>Limited evidence base, safety, factual reliability, usability, and digital equity</td><td>根拠の少なさ、安全性、事実としての正しさ、使いやすさ、デジタル格差</td></tr>
+</table>
+<p class="meta">［2026_tjokrovonco_artificial p.12、Table 2 “Review-identified evidence gap”］</p>
+
+<h2>1. 術前：白内障の検出・重症度の分類（A）</h2>
+<p>眼底写真が最も多く、細隙灯・前眼部 OCT・スマートフォンの画像もある。正解率は 88.50〜96.63%（12 本）。</p>
+<div class="gap"><b>課題</b>：単施設・内部での検証が中心。
+<div class="q"><div class="en">“most studies have relied on retrospective, single-center datasets and internal testing, whereas external or prospective evaluations remain uncommon”</div>
+<div class="ja">ほとんどの研究は、過去の単施設のデータと内部での検証に頼っており、外部での検証や前向きの評価はまだ少ない。</div>
+<div class="src">［2026_tjokrovonco_artificial p.9］</div></div>
+<div class="q"><div class="en">“However, technical discrimination or classification performance alone does not establish clinical usefulness.”</div>
+<div class="ja">しかし、技術的な識別や分類の性能だけでは、臨床での有用性は示されない。</div>
+<div class="src">［2026_tjokrovonco_artificial p.13］</div></div></div>
+
+<h2>2. 手術計画：眼内レンズ（IOL）の度数計算（B）</h2>
+<p>医師側が「すでに定着した」と見ている、最も成熟した分野。外部での検証が最も多い（27 本中 15 本、55.6%）。</p>
+<div class="q"><div class="en">“In summary, AI has already firmly established itself in IOL power calculation, demonstrably improving refractive outcomes and reducing outliers.”</div>
+<div class="ja">まとめると、AI は眼内レンズの度数計算ではすでにしっかり定着しており、屈折の結果を明らかに良くし、大きく外れる例を減らしている。</div>
+<div class="src">［2026_zhang_advances、AI の章（PMC の XML。ページ番号なし）］</div></div>
+<div class="gap"><b>課題</b>：
+<div class="q"><div class="en">“Even in this comparatively mature area, prospective evaluation of locked models remained uncommon.”</div>
+<div class="ja">比較的成熟したこの分野でも、固定したモデルの前向きの評価はまだ少なかった。</div>
+<div class="src">［2026_tjokrovonco_artificial p.13］</div></div></div>
+
+<h2>3. 手術中の AI（C）</h2>
+<p>レビューが挙げる手術中の研究の中身：</p>
+<div class="q"><div class="en">“covering surgical phase or step recognition, instrument detection and tracking, anatomy segmentation, intraoperative guidance, surgical-skill assessment, procedure-duration prediction”</div>
+<div class="ja">手術の工程・手順の認識、器具の検出と追跡、解剖の領域分割、術中のガイド、手術技能の評価、手術時間の予測を含む。</div>
+<div class="src">［2026_tjokrovonco_artificial p.10］</div></div>
+<p>眼科医の総説（Zhang 2026）も、同じ並びで手術中の AI を紹介している：</p>
+<div class="q"><div class="en">“researchers have developed AI models that can analyze surgical video in real time, identifying which phase of surgery is occurring, tracking instrument movements, and even detecting deviations that might indicate a complication”</div>
+<div class="ja">研究者は、手術動画をリアルタイムで解析し、いまどの工程かを見分け、器具の動きを追跡し、さらには合併症を示すかもしれない逸脱を検出する AI モデルを作ってきた。</div>
+<div class="src">［2026_zhang_advances、AI の章「Surgical error detection and planning」］</div></div>
+<div class="gap"><b>手術中の分野全体の課題</b>：
+<div class="q"><div class="en">“For Intelligent Surgery, technical advances in phase recognition, instrument analysis, segmentation, and skill assessment have created increasingly sophisticated intraoperative systems, but much of the evidence remains retrospective and dependent on limited surgical-video datasets.”</div>
+<div class="ja">手術中の AI では、工程認識・器具の解析・領域分割・技能評価の技術の進歩で、ますます高度な術中のシステムができてきたが、根拠の多くはまだ過去の動画によるもので、限られた手術動画のデータに頼っている。</div>
+<div class="src">［2026_tjokrovonco_artificial p.13］</div></div>
+<div class="q"><div class="en">“Prospective testing of locked models across different surgeons, institutions, microscope systems, and levels of case complexity remains necessary before routine clinical implementation.”</div>
+<div class="ja">日常の臨床に入れる前に、固定したモデルを、異なる術者・施設・顕微鏡・症例の難しさで前向きに試すことが、まだ必要である。</div>
+<div class="src">［2026_tjokrovonco_artificial p.10］</div></div></div>
+
+<h3>3.1 工程・手順の認識（C1）<span class="lab">自分の研究</span></h3>
+<p>手術中の分野で最も多い課題。正解率 82.64〜98.79%（6 本）、F1 77.67〜98.79%（3 本）［2026_tjokrovonco_artificial p.10］。</p>
+<div class="q"><div class="en">“Deep-learning systems trained on large, annotated cataract-surgery video datasets now identify key operative phases, such as capsulorhexis, hydrodissection and phacoemulsification, with frame-level accuracies above 90%”</div>
+<div class="ja">大規模でラベル付きの白内障手術動画で学習した深層学習システムは、今では前嚢切開・ハイドロダイセクション・超音波乳化吸引などの主要な工程を、フレーム単位で 90% を超える正解率で見分ける。</div>
+<div class="src">［2026_zhang_advances、AI の章］</div></div>
+<div class="need"><b>ニーズ</b>：工程の認識そのものより、それを<b>土台にした使い道</b>（工程ごとの時間の集計、工程での検索、警告、評価）が求められている（3.3〜3.5、5 節）。日本の研究班も工程の抽出を「指標化」とセットで挙げている：
+<div class="q"><div class="ja">「手術教育の過程にある研修医等の医師に対するリアルタイムガイド提示、手技習熟度を評価AI、手術工程の抽出と指標化、器具軌跡に基づく定量的な手技習熟度指標開発を進める。」</div>
+<div class="src">［2022_oshika_aieye p.4］（研究計画の❹）</div></div></div>
+
+<h3>3.2 器具の検出・追跡、組織の領域分割（C2）</h3>
+<p>器具の識別 AUC 0.970〜0.999（2 本）、瞳孔の領域分割 Dice 96.82%（1 本）［2026_tjokrovonco_artificial p.10］。</p>
+<div class="need"><b>ニーズ</b>：器具の動きを数値にして、技能評価やロボット手術につなげたい。
+<div class="q"><div class="en">“companion algorithms can locate surgical instruments in each frame and quantify their path length and motion smoothness; these capabilities enable objective skill assessment for trainees and provide the positional feedback needed for future robot-assisted cataract procedures”</div>
+<div class="ja">あわせて使うアルゴリズムで、各フレームの器具の位置を求め、その移動距離や動きの滑らかさを数値にできる。これにより研修医の技能を客観的に評価でき、将来のロボット支援の白内障手術に必要な位置のフィードバックも得られる。</div>
+<div class="src">［2026_zhang_advances、AI の章］</div></div></div>
+
+<h3>3.3 術中の警告・危険度・合併症の予測（C3）</h3>
+<p>日本では、ツカザキ病院のグループがリアルタイムの危険度（0〜1）を作り、研修医とスタッフ医師で比べている：</p>
+<div class="q"><div class="ja">「0.5秒（10FPSの手術画像5枚分のデータにより、手術の危険度指標がリアルタイムで抽出可能である。今年度、この手法を実際の手術に適応することに成功し、経験症例数が1000例を超えるスタッフドクターと、100件に満たない研修医との間での比較検討を行った。」</div>
+<div class="src">［2022_oshika_aieye p.7］</div></div>
+<div class="need"><b>ニーズ</b>：合併症を「起きる前に」予測して、手術のやり方を変えたい。
+<div class="q"><div class="en">“There is also interest in using AI to predict, early during surgery, the likelihood of complications, for example by recognizing signs of zonular weakness or a small pupil that might foreshadow vitreous loss, thereby enabling proactive adjustments”</div>
+<div class="ja">手術の早い段階で合併症の起こりやすさを AI で予測することにも関心がある。たとえば硝子体脱出の前触れとなりうるチン小帯の弱さや小さい瞳孔のしるしを見つけ、前もって対応できるようにする。</div>
+<div class="src">［2026_zhang_advances、AI の章］</div></div></div>
+<div class="gap"><b>課題</b>：まだ臨床では使われていない。警告の時刻が医師の望む時刻と合うかも問題。
+<div class="q"><div class="en">“Early studies have trained neural networks on thousands of case videos to predict posterior capsule rupture; some success has been reported, although these models are not yet in clinical use”</div>
+<div class="ja">初期の研究では、数千例の動画でニューラルネットワークを学習して後嚢破損を予測し、ある程度の成功が報告されているが、これらのモデルはまだ臨床では使われていない。</div>
+<div class="src">［2026_zhang_advances、AI の章］</div></div>
+<div class="q"><div class="en">“The estimated time by the NN may not be consistent with the estimated time that ophthalmologists prefer.”</div>
+<div class="ja">ニューラルネットワークが推定した（問題の）時刻は、眼科医が望む時刻と一致しないかもしれない。</div>
+<div class="src">［2020_morita_realtime p.13］（44 件中 42 件で眼科医より早く検出したが、多くは 1 分以上早かった）</div></div>
+<div class="q"><div class="en">“Future studies should therefore define the prediction target explicitly rather than using “complexity” as an unspecified composite.”</div>
+<div class="ja">したがって今後の研究は、「難しさ」を中身のはっきりしない寄せ集めとして使うのではなく、予測の対象を明確に定めるべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］（例として、後嚢破損・硝子体脱出、チン小帯断裂、手術時間の延長、瞳孔拡張器具が必要か、上級医の助けが必要か、などを挙げる）</div></div></div>
+
+<h3>3.4 技能評価・教育（C4）</h3>
+<p>技能の AUC 0.780〜0.880（3 本）［2026_tjokrovonco_artificial p.10］。</p>
+<div class="need"><b>ニーズ</b>：研修医はもっと頻繁で客観的なフィードバックを求めており、指導医が足りない環境で AI に一部を担ってほしい。
+<div class="q"><div class="en">“Trainees consistently express a desire for more frequent, objective, and granular feedback to complement real-time preceptor guidance”</div>
+<div class="ja">研修医は、指導医のその場での指導を補うために、より頻繁で、客観的で、細かいフィードバックを一貫して望んでいる。</div>
+<div class="src">［2026_xiang_distilled p.2］</div></div>
+<div class="q"><div class="en">“In such environments, alternative approaches-including the use of surgical simulators, artificial intelligence (AI)-based assessment tools, and remote supervision-could help mitigate the risks associated with novice surgeons’ learning curves.”</div>
+<div class="ja">（指導医が足りない）そうした環境では、手術シミュレーター、AI による評価ツール、遠隔での指導といった別の方法が、新人の術者の習熟曲線にともなう危険を減らす助けになりうる。</div>
+<div class="src">［2026_tabuchi_four p.8］（535 例未満の術者が全合併症の 40.9%）</div></div>
+<div class="q"><div class="ja">「高度な医療を求める国民の期待は高まっているが、技能習得を目指す術者、医療従事者の教育とどう両立させるかも課題である。」</div>
+<div class="src">［2022_oshika_aieye p.3］（研究要旨）</div></div></div>
+<div class="gap"><b>課題</b>：手元・手術室で動く軽さ。
+<div class="q"><div class="en">“Efficient models can enhance the reach of such applications by enabling local, offline inference and supporting real-time systems that deliver workflow analysis and intraoperative guidance”</div>
+<div class="ja">効率のよいモデルは、手元でネットにつながずに推論できるようにし、工程の解析や術中のガイドを届けるリアルタイムのシステムを支えることで、こうした応用を広げられる。</div>
+<div class="src">［2026_xiang_distilled p.8］</div></div></div>
+
+<h3>3.5 手術時間・残り時間の予測（C5）</h3>
+<p>日本の研究班は、術者ごとに少しだけ調整して手術時間をリアルタイムで推定した：</p>
+<div class="q"><div class="ja">「４名の術者による白内障手術2,686例を用い、まずは基本となる手術時間予測モデルを作成し、そのモデルを20症例程度のファインチューニングで術者ごとに最適化されたモデルの作成も可能であった。推定時間と実時間の差を表す平均絶対誤差(mean absolute error, MAE)は5.2秒から9.3秒と誤差１０秒以内での推定が可能であった」</div>
+<div class="src">［2022_oshika_aieye p.7］</div></div>
+<p>同じ流れの論文（Wang ら 2023、大阪大）は 1 人の術者で MAE 19.4 秒、他の術者に少し調整して 28.3・30.6 秒［2023_wang_realtime p.1］。CataNet（2021）は、Hydrodissection が終わる時点の残り時間を「次の患者の準備を始める目安」として重視している。</p>
+<p class="guess">【推測】医師側のレビュー（Tjokrovonco・Zhang）は、この用途について需要や課題をはっきりとは書いていない。11-18 の医師面談では「手術時間の推定」が挙がっていた。</p>
+
+<h3>3.6 取り違え防止（C6、日本の研究）</h3>
+<div class="gap"><b>課題（医師自身が書いたもの）</b>：性能よりも、<b>運用・更新・見せ方</b>が問題になる。
+<div class="q"><div class="en">“The issue of unlearned IOLs in 7.3% of cases highlights a significant challenge in keeping AI systems relevant in the rapidly evolving field of ophthalmic surgery.”</div>
+<div class="ja">7.3% の症例で学習していない眼内レンズが使われたという問題は、変化の速い眼科手術の分野で AI を使える状態に保ち続けることの大きな課題を示している。</div>
+<div class="src">［2024_tabuchi_largescale p.8］</div></div>
+<div class="q"><div class="en">“non-utilisation fell from 0.52% (98/18 669) to 0.17% (33/18 910)—a 66.8% relative reduction”</div>
+<div class="ja">（警告の表示を変えると）AI が使われなかった割合は 0.52% から 0.17% に下がった（相対的に 66.8% の減少）。</div>
+<div class="src">［2026_tabuchi_visual p.1］</div></div>
+<div class="q"><div class="ja">「既に作成されたAIの横展開に際しては、①展開先でのAIモデル自体のファインチューニング、②展開先での機器等の設置、③展開先でのオペレーション（医療従事者の動き）、④セキュリティなどが課題となる」</div>
+<div class="src">［2022_oshika_aieye p.6］</div></div>
+<p>別の病院に入れると、眼内レンズの確認の 1 回目の成功率は 67.4% だった［2022_kiuchi_deep p.1］。</p></div>
+
+<h2>4. 術後の結果の予測（D）と患者とのやりとり（E）</h2>
+<p>術後の視力の予測（MAE 0.116〜0.160 logMAR、4 本）、後発白内障の検出（外部 AUC 0.970）など。患者向けは 4 本だけで、チャットボット・遠隔の経過観察。</p>
+<div class="gap"><b>課題</b>：
+<div class="q"><div class="en">“Despite promising technical performance, most recovery studies remain limited to internal evaluation, with few externally or prospectively tested models.”</div>
+<div class="ja">技術的な性能は有望だが、回復の分野の研究のほとんどは内部での評価にとどまり、外部や前向きに試されたモデルは少ない。</div>
+<div class="src">［2026_tjokrovonco_artificial p.11］</div></div></div>
+
+<h2>5. 手術動画の記録・見返し・工程ごとの時間（F）</h2>
+<p>CAICC の 6 分野には入っていないが、日本の学会主導の動画収集サイトでは、医師が自分で工程名を付け、工程ごとの時間・検索・並べての再生ができる。工程名の入力は、将来 AI に置き換える予定：</p>
+<div class="q"><div class="ja">「利用者登録を行った医師は自らの手術動画をアップロード後、現状では手術動画に対し教師ラベルとなる工程名を入力する。この機能は十分なデータ蓄積が得られればこの機能は自動判別AIモデルで置換する予定である。工程別の時間集計、工程による動画検索と並行再生機能が実装されている」</div>
+<div class="src">［2022_oshika_aieye p.5］（原文の「この機能は」の重複もそのまま）</div></div>
+<p class="guess">【推測】工程認識がそのまま役に立つ、いちばん直接的な用途に見える。医師が今は手で付けている作業の置き換えなので、ここではリアルタイムである必要はなく、前後を見るモデルが使える。</p>
+
+<h2>6. どの用途にも共通する、医師側の要求</h2>
+<div class="q"><div class="en">“Prospective studies should assess not only technical discrimination but also calibration, failure modes, usability, clinical decision consequences, workflow integration, and patient outcomes.”</div>
+<div class="ja">前向きの研究では、技術的な識別の性能だけでなく、確率の較正、失敗のしかた、使いやすさ、臨床の判断への影響、ワークフローへの組み込み、患者の結果も評価すべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Systems affecting patient counseling, surgical planning, or intraoperative management require clearly defined intended use and responsibility for final clinical decisions.”</div>
+<div class="ja">患者への説明・手術計画・術中の対応に影響するシステムには、はっきり定めた使い道と、最終的な臨床判断の責任の所在が必要である。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Postdeployment monitoring will also be necessary because performance may deteriorate when models encounter new populations, equipment, clinical practices, or changing data distributions.”</div>
+<div class="ja">モデルが新しい患者集団・機器・診療のやり方・変化するデータの分布に出会うと性能が落ちうるので、使い始めた後の監視も必要になる。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Future cataract-AI research would therefore benefit from fewer incremental demonstrations on isolated internal datasets and greater emphasis on clinically defined problems.”</div>
+<div class="ja">したがって今後の白内障 AI の研究は、閉じた内部のデータで少しずつ良くなることを示すのを減らし、臨床で定義された問題にもっと重点を置くとよい。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Layer 2 is explicit local policy: thresholds, report style, workflow routing and follow-up rules that differ legitimately between institutions and must be versioned and auditable rather than hidden in weights.”</div>
+<div class="ja">第 2 層は、明示された施設ごとの方針である。しきい値、報告の形式、ワークフローの振り分け、経過観察の規則は、施設ごとに違って当然のものであり、モデルの重みに隠すのではなく、版を管理し監査できるようにしなければならない。</div>
+<div class="src">［2026_tabuchi_grounded p.3］（網膜の AI が題材）</div></div>
+
+<h2>7. 自分の研究とのつながり <span class="guess">【推測】</span></h2>
+<table class="guess">
+<tr><th>用途</th><th>工程認識の役割</th><th>医師側の声</th><th>効く性能</th></tr>
+<tr><td>F 見返し・工程ごとの時間</td><td>そのまま使う（手作業の置き換え）</td><td>大鹿班が実装済みで AI 化を予定、医師面談でも挙がった</td><td>区間の境目の正確さ。前後を見てよい</td></tr>
+<tr><td>C4 技能評価・教育</td><td>工程ごとの時間・器具の動きの区切り</td><td>研修医・指導医不足（Xiang・Tabuchi・大鹿班）</td><td>工程の時間の誤差、施設・術者をまたぐ頑健さ</td></tr>
+<tr><td>C3 警告・危険度</td><td>どの工程の危険かを決める</td><td>需要は大きいがまだ臨床で使われていない。時刻が合うか</td><td>リアルタイム、揺れと遅れ</td></tr>
+<tr><td>C5 手術時間</td><td>残り時間の手がかり</td><td>大鹿班は術者ごとの調整で 10 秒以内</td><td>11-30 の試しでは揺れの影響は小さかった</td></tr>
+</table>
+<ul class="guess">
+<li>どの用途でも、医師側が一番強く言っているのは「別の施設・術者・機器で前向きに確かめること」と「臨床で定義された問題を解くこと」。</li>
+<li>工程認識の正解率そのもの（90% 超）は、医師側から見るとすでに「できている」扱い。用途につなげたときの性能（時間の誤差・警告の時刻・施設をまたいだときの落ち方）で示すほうが、医師側の関心に合う。</li>
+</ul>
+
+<h2>用語集</h2>
+<table>
+<tr><th>日本語</th><th>English</th><th>日本語</th><th>English</th></tr>
+<tr><td>手術中の AI</td><td>intelligent surgery / intraoperative AI</td><td>術中のガイド</td><td>intraoperative guidance</td></tr>
+<tr><td>眼内レンズの度数計算</td><td>IOL power calculation</td><td>屈折の予測</td><td>refractive prediction</td></tr>
+<tr><td>重症度の等級づけ</td><td>severity grading</td><td>前向きの評価</td><td>prospective evaluation</td></tr>
+<tr><td>器具の検出と追跡</td><td>instrument detection and tracking</td><td>解剖の領域分割</td><td>anatomy segmentation</td></tr>
+<tr><td>技能評価</td><td>surgical-skill assessment</td><td>研修医 / 指導医</td><td>trainee / preceptor</td></tr>
+<tr><td>手術時間の予測</td><td>procedure-duration prediction</td><td>後嚢破損</td><td>posterior capsule rupture (PCR)</td></tr>
+<tr><td>硝子体脱出</td><td>vitreous loss</td><td>チン小帯の脆弱</td><td>zonular weakness</td></tr>
+<tr><td>習熟曲線</td><td>learning curve</td><td>症例の難しさ</td><td>case complexity</td></tr>
+<tr><td>確率の較正</td><td>calibration</td><td>失敗のしかた</td><td>failure modes</td></tr>
+<tr><td>使い始めた後の監視</td><td>postdeployment monitoring</td><td>使い道</td><td>intended use</td></tr>
+<tr><td>ワークフローへの組み込み</td><td>workflow integration</td><td>根拠の不足</td><td>evidence gap</td></tr>
+</table>
+
+<h2>出典（papers/ の引用キー）</h2>
+<p class="meta">2026_tjokrovonco_artificial（BMC Ophthalmol 26:696）、2026_zhang_advances（Curr Opin Ophthalmol 37(4)、PMC13236040 の XML）、2022_oshika_aieye（厚労科研 令和 3 年度報告書。同じ文が 2023_oshika_aieye〔令和 4 年度〕にもある）、2026_tabuchi_four、2024_tabuchi_largescale、2026_tabuchi_visual、2026_tabuchi_grounded、2026_xiang_distilled、2020_morita_realtime、2022_kiuchi_deep、2023_wang_realtime。CataNet（arXiv 2106.11048）は未登録。</p>
+</body></html>
