@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>これまでの研究のまとめ</title>
+<style>
+body{font-family:'Yu Gothic','Meiryo',sans-serif;font-size:10.3pt;line-height:1.6;margin:0;color:#111}
+h1{font-size:15pt;border-bottom:2px solid #333;padding-bottom:4px;margin-bottom:4px}
+h2{font-size:12.5pt;margin-top:20px;border-left:5px solid #2a6;padding-left:6px;page-break-after:avoid}
+h3{font-size:11pt;margin:12px 0 4px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:9.3pt;page-break-inside:avoid}
+th,td{border:1px solid #999;padding:3px 5px;vertical-align:top}th{background:#eef}
+.q{margin:6px 0 8px 10px;padding:4px 8px;border-left:3px solid #4a7fc1;background:#f5f8fc;page-break-inside:avoid}
+.q .en{font-family:'Segoe UI','Arial',sans-serif;font-size:9.6pt;color:#123}
+.q .ja{font-size:9.6pt;color:#333;margin-top:2px}
+.q .src{font-size:8.5pt;color:#666;text-align:right}
+.meta{color:#555;font-size:9pt}.note{border:1px solid #c90;background:#fff8e8;padding:6px 8px;font-size:9.5pt;margin:8px 0}
+.guess{color:#8a4b00}
+@page{size:A4;margin:14mm}
+</style></head><body>
+
+<h1>白内障手術動画の工程認識とその用途：これまでの研究のまとめ</h1>
+<p class="meta">2026-12-07 作成（Claude）。papers/ の論文メモ・PDF、research_notes の調査メモ、11-30 の残り時間の調査をもとにした。</p>
+
+<div class="note"><b>読み方</b>
+<ul style="margin:2px 0">
+<li>重要な文は <b>英語の原文 → 日本語訳 → 出典［引用キー p.ページ］</b> の順に載せた。原文はすべて手元の PDF（一部は PMC の XML・arXiv の HTML）で確かめた。</li>
+<li><span class="guess">【推測】</span> は論文に書かれていない Claude の解釈。</li>
+<li>【メモのみ】は、本文を確かめていない（要旨や登録時のメモだけの）もの。</li>
+<li>大事な用語は「日本語（English）」で英語を併記した。最後に用語集がある。</li>
+</ul></div>
+
+<h2>0. 全体の流れ（ひと目で）</h2>
+<table>
+<tr><th>時期</th><th>何が起きたか</th><th>代表的な論文</th></tr>
+<tr><td>2016〜2020</td><td>CNN で 1 枚ずつ分類＋時間方向のモデル（HMM・LSTM・TCN）。腹腔鏡（Cholec80）が中心</td><td>EndoNet 2016、TeCNO 2020【メモのみ】</td></tr>
+<tr><td>2018〜2022</td><td>白内障の公開データ（Cataract-101、CATARACTS）と白内障専用の手法。日本ではツカザキ病院がリアルタイムの工程抽出・問題検出</td><td>Morita 2019・2020、Fang 2022</td></tr>
+<tr><td>2021〜2025</td><td>動画 Transformer（TimeSformer など）。長い文脈・手順（step）の認識・ラベルを減らす工夫</td><td>Bertasius 2021、Shah 2023（GLSFormer）、Shah 2025（StepAL）</td></tr>
+<tr><td>2024〜2026</td><td>大規模・多施設のデータ（Cataract-1K、Cataract-LMM）、基盤モデルの特徴（DINO）、揺れ（over-segmentation）を抑える研究、軽量化</td><td>Ghamsarian 2024、Ali 2026、Ahmadi 2026、Spencer 2026、Xiang 2026</td></tr>
+<tr><td>並行して</td><td>工程認識を使う用途：残り時間・危険度の警告・技能評価・教育・安全確認。医師による総説が「現場で使えるか」を問題にし始めた</td><td>CataNet 2021、Wang 2023、Tabuchi 2024・2026、Tjokrovonco 2026</td></tr>
+</table>
+
+<h2>1. データセット（dataset）とラベル（annotation）</h2>
+<table>
+<tr><th>データ</th><th>中身</th><th>メモ</th></tr>
+<tr><td>Cataract-101（2018）</td><td>オーストリア、101 本、10 工程、術者の経験</td><td>白内障の工程認識の標準的なベンチマーク。残り時間の研究（CataNet）もこれを使う</td></tr>
+<tr><td>CATARACTS</td><td>フランス、50 本。工程ラベルは別の論文が付けた（19 種）</td><td>工程の数と定義がデータごとに違う</td></tr>
+<tr><td>Cataract-1K（2024）</td><td>オーストリア、1,000 本。工程ラベルは 56 本・13 工程＋待機（idle）</td><td>自分が使っているデータ</td></tr>
+<tr><td>Ali ら 2026 のラベル</td><td>Cataract-1K の 386 本に手作業で 10 手順（step）、残りは疑似ラベル</td><td>境界の基準を明文化し、人どうしの一致度を測った</td></tr>
+<tr><td>SICS-155</td><td>インド、手動の小切開法（術式が違う）、19 工程</td><td>Spencer 2026 が使用</td></tr>
+<tr><td>Cataract-LMM（2026）</td><td>イラン 2 施設、3,000 本。工程ラベルは 150 本</td><td>別の施設で試すベースラインがある。2026-11 時点でダウンロード不可</td></tr>
+</table>
+
+<p>Cataract-1K の待機（idle）の定義：</p>
+<div class="q"><div class="en">“the idle phases refer to the time spans in the middle of a phase or between two phases when the surgeons mainly change the instruments and no instrument is visible inside the frames.”</div>
+<div class="ja">待機の時間とは、工程の途中や 2 つの工程のあいだで、術者が主に器具を持ち替えていて、画面の中に器具が映っていない時間を指す。</div>
+<div class="src">［2024_ghamsarian_cataract1k p.3］</div></div>
+
+<p>Ali ら 2026 は、モデルの予測の揺れ（jitter）を後処理で消している。また、外部での検証はしていないと自分で書いている：</p>
+<div class="q"><div class="en">“To address jitter in the frame-level predictions, we smoothed each frame prediction by enforcing a strict local consistency within a five-frame window centered around the frame.”</div>
+<div class="ja">フレーム単位の予測の揺れに対処するため、各フレームを中心とする 5 フレームの窓の中で厳密に局所的な一貫性を課し、予測を平滑化した。</div>
+<div class="src">［2026_ali_labels p.3］</div></div>
+<div class="q"><div class="en">“External validation with videos from other sources, recording devices, or institutions was not performed.”</div>
+<div class="ja">ほかの出どころ・録画機器・施設の動画での外部検証は行っていない。</div>
+<div class="src">［2026_ali_labels p.9］</div></div>
+<p>一致度：境界の基準を決めた 50 本で ICC 0.994〜1.000（1 秒の許容窓つき）。<span class="guess">【推測】医師の「揺れは正解ラベルが大まかなだけかも」（11-18）に対し、少なくともこの基準では人どうしのラベルはほぼ一致する、という材料になる。</span></p>
+
+<h2>2. 工程認識の手法（phase / step recognition）の流れ</h2>
+<h3>2.1 1 枚ずつの分類から、時間方向のモデルへ</h3>
+<ul>
+<li>EndoNet（2016）：CNN の特徴＋階層 HMM で工程の順番を守らせる（オフライン）。【メモのみ】</li>
+<li>TeCNO（2020）：過去だけを見る（causal）多段の時間畳み込み（MS-TCN）。自分の「今の TCN」の元。【メモのみ】</li>
+<li>Fang ら 2022（GL-MSTCN）：瞳孔・器具・フレーム全体の 3 つの流れ＋MS-TCN。Cataract-101 で正解率 96.5%。ただし 1 施設のデータ：</li>
+</ul>
+<div class="q"><div class="en">“The cataract surgery video data included in this paper were from a single hospital, resulting in less data diversity.”</div>
+<div class="ja">本論文の白内障手術動画のデータは 1 つの病院のものであり、データの多様性が少ない。</div>
+<div class="src">［2022_fang_global p.10］</div></div>
+
+<h3>2.2 動画 Transformer と長い文脈</h3>
+<ul>
+<li>TimeSformer（Bertasius 2021）：空間と時間の注意を分けた動画 Transformer。自分のモデルの土台。</li>
+<li>GLSFormer（Shah 2023）：TimeSformer に「長い系列」をゲートで足す。Cataract-101 で Jaccard 75.97 → 81.89。長い系列を<b>そのまま足すと悪化</b>（74.82）。文脈のないモデルの揺れについて：</li>
+</ul>
+<div class="q"><div class="en">“Both the ResNet and ViT produce noisy patterns and frequently generate abrupt predictions due to the lack of temporal relations.”</div>
+<div class="ja">ResNet も ViT も、時間方向の関係を持たないため、ノイズの多いパターンになり、急な（突然切り替わる）予測をたびたび出す。</div>
+<div class="src">［2023_shah_glsformer p.7］</div></div>
+<ul>
+<li>StepAL（Shah 2025）：ラベルを付ける動画を選ぶ能動学習（active learning）。全データで学習した上限は Cataract-1K で 92.01%：</li>
+</ul>
+<div class="q"><div class="en">“A model trained on the complete training set achieves mean accuracies of 92.01% (Cataract-1k) and 89.47% (Cataract-101), serving as an oracle performance reference.”</div>
+<div class="ja">学習データ全体で学習したモデルは、平均正解率 92.01%（Cataract-1K）と 89.47%（Cataract-101）に達し、上限（オラクル）の参考値となる。</div>
+<div class="src">［2025_shah_stepal p.7］</div></div>
+
+<h3>2.3 基盤モデル（foundation model）の特徴と軽量化</h3>
+<div class="q"><div class="en">“Foundation-model features improve segmentation performance in this setup, with DINOv3 ViT-7B achieving the best overall results (83.4% accuracy, 87.0 edit score).”</div>
+<div class="ja">この設定では基盤モデルの特徴で区分の性能が上がり、DINOv3 ViT-7B が全体で最も良い結果（正解率 83.4%、edit スコア 87.0）だった。</div>
+<div class="src">［2026_spencer_dataefficient p.1］（SICS、小切開の白内障手術）</div></div>
+<div class="q"><div class="en">“By compressing a high-capacity MAE-pretrained teacher into a lightweight student, we achieved teacher-level accuracy (87.7%, AUROC 0.985) while reducing model size by −75% and computational cost from 17.58 to 4.63 GFLOPs per frame.”</div>
+<div class="ja">MAE で事前学習した大きな教師モデルを軽い生徒モデルに圧縮し、教師と同じ正解率（87.7%、AUROC 0.985）を保ったまま、モデルの大きさを約 75% 減らし、計算量を 1 フレームあたり 17.58 から 4.63 GFLOPs にした。</div>
+<div class="src">［2026_xiang_distilled p.9］（Stanford 眼科、研修医の手術 268 本・6 施設）</div></div>
+
+<h2>3. 揺れ（over-segmentation / jitter）と遅れ（delay）</h2>
+<p>過去だけを見るリアルタイムのモデルでは、予測が細かく切り替わる「揺れ」が出やすい。平滑化すると揺れは減るが、切り替わりの検出が遅れる。この関係は日本の眼科の研究がすでに書いている：</p>
+<div class="q"><div class="en">“In addition, having more frames for the moving average would increase the number of images to be referenced just prior to the classification, resulting in delayed response.”</div>
+<div class="ja">さらに、移動平均のフレーム数を増やすと、分類の直前に参照する画像が増え、応答が遅れることになる。</div>
+<div class="src">［2019_morita_realtime p.5］（そのため 5 フレームにした。境界の誤差は平均 5.25 秒）</div></div>
+<div class="q"><div class="en">“The large delays of determining CCC and nuclear extraction end time occurred when the surgeons do nothing after CCC.”</div>
+<div class="ja">CCC と核の摘出の終了時刻の判定が大きく遅れたのは、CCC の後に術者が何もしていないときだった。</div>
+<div class="src">［2019_morita_realtime p.7］</div></div>
+<p>工学系では、オンラインの行動区分（online temporal action segmentation）で揺れを後処理で抑える研究がある：</p>
+<div class="q"><div class="en">“we introduce a post-processing technique for online boundary adjustment that imposes duration and prediction confidence constraints to mitigate over-segmentation.”</div>
+<div class="ja">オンラインで境界を調整する後処理を導入し、継続時間と予測の確信度の制約を課して、細切れの誤り（over-segmentation）を抑える。</div>
+<div class="src">［2024_zhong_onlinetas p.2］</div></div>
+<div class="q"><div class="en">“Detection of action start often delays due to the need for more frame information to predict new actions, especially when facing semantic ambiguities at action boundaries”</div>
+<div class="ja">新しい行動を予測するにはより多くのフレームの情報が要るため、行動の始まりの検出はしばしば遅れる。行動の境界で意味があいまいなときは特にそうである。</div>
+<div class="src">［2024_zhong_onlinetas p.9］（失敗例の考察）</div></div>
+<p>境界そのものがあいまいだという指摘：</p>
+<div class="q"><div class="en">“less is more in surgical phase recognition, i.e., less but discriminative pseudo labels outperform full but containing ambiguous frames”</div>
+<div class="ja">工程認識では「少ないほうが良い」。つまり、少なくても見分けやすい疑似ラベルのほうが、あいまいなフレームを含む全部のラベルより良い。</div>
+<div class="src">［2023_ding_less p.1］</div></div>
+<p>DSTED（2026、婦人科の手術）は、安定化（temporal stabilization）と見分けにくい工程の識別を分けて扱い、揺れが大きく減ったと報告：</p>
+<div class="q"><div class="en">“Extensive analysis confirms substantial reduction in temporal jitter and marked improvement on challenging phase transitions.”</div>
+<div class="ja">詳しい分析で、時間方向の揺れが大きく減り、難しい工程の切り替わりでも明らかに改善したことを確かめた。</div>
+<div class="src">［2026_chen_dsted p.2］</div></div>
+<p>Spencer 2026 は、フレームの識別を鋭くする追加学習で edit スコアが下がる（境界で揺れが増える）ことも観察している（p.6 の表）。<span class="guess">【推測】揺れと遅れを両方数字で測った研究は少なく、手元では TTDF（2026、未取得）だけ。揺れや遅れが下流の用途（残り時間・通知の時刻）にどう響くかを測った研究は、research_notes の調査では見つかっていない。</span></p>
+
+<h2>4. 別の施設で使えるか（汎化、generalization）</h2>
+<div class="q"><div class="en">“While traditional fine-tuned models (e.g., MViT-B) experienced an average performance drop of ~22% due to domain shift (dropping from 77.1% to 57.6% F1), models utilizing frozen foundation encoders (DINO and CLIP) showed markedly higher robustness.”</div>
+<div class="ja">従来の微調整したモデル（MViT-B など）は、領域のずれ（domain shift）で平均約 22% 性能が落ちた（F1 が 77.1% から 57.6% へ）が、凍結した基盤モデルのエンコーダ（DINO と CLIP）を使うモデルははるかに頑健だった。</div>
+<div class="src">［2026_ahmadi_cataractlmm p.12］（Cataract-LMM、施設 A で学習 → 施設 B で評価）</div></div>
+<ul>
+<li>Kiuchi ら 2022：ツカザキ病院で作った取り違え防止 AI を別の病院に入れると、眼内レンズの確認の 1 回目の成功率が 67.4% に下がった［2022_kiuchi_deep p.1］。工程認識ではないが、施設が変わると落ちる実例。</li>
+<li>Lavanchy ら 2024（MultiBypass140、胃バイパス手術、2 施設）：施設で手技と流れが違い、施設をまたぐと性能が大きく違う。【要旨のみ・未登録】</li>
+<li>工学系の総説も、データと実際に使う場面のずれを課題に挙げている：</li>
+</ul>
+<div class="q"><div class="en">“These uncertainties lead to differences in the probability distributions between the dataset and deployment scenarios, which challenges model generalization capability.”</div>
+<div class="ja">こうした不確かさは、データセットと実際に使う場面とのあいだで確率分布の違いを生み、モデルの汎化能力を試すことになる。</div>
+<div class="src">［2024_li_deep p.29］</div></div>
+
+<h2>5. 工程認識を何に使うか（用途、downstream applications）</h2>
+<h3>5.1 手術中の問題の検出・危険度（リアルタイム）</h3>
+<p>Morita ら 2020：工程と問題の出力から危険度を出し、44 件中 42 件で眼科医より早く検出。ただし早すぎる可能性を著者自身が書いている：</p>
+<div class="q"><div class="en">“The estimated time by the NN may not be consistent with the estimated time that ophthalmologists prefer.”</div>
+<div class="ja">ニューラルネットワークが推定した時刻は、眼科医が望む時刻と一致しないかもしれない。</div>
+<div class="src">［2020_morita_realtime p.13］</div></div>
+<p>大鹿班（厚労科研）の報告書：0.5 秒ごとのリアルタイムの危険度（研修医 対 スタッフ医師）。他の施設に広げるときの壁について：</p>
+<div class="q"><div class="ja">「開発元と全く同様のソフトウェアや運用での展開は困難であり」</div>
+<div class="src">［2023_oshika_aieye p.6］（原文が日本語）</div></div>
+
+<h3>5.2 手術の残り時間（remaining surgery duration, RSD）</h3>
+<table>
+<tr><th>研究</th><th>データ</th><th>平均絶対誤差（MAE）</th></tr>
+<tr><td>CataNet（2021）</td><td>Cataract-101、test 20 本</td><td>全体 0.99 分、最後の 2 分 0.35 分、Hydrodissection の終わり 1.66 分（表 1）</td></tr>
+<tr><td>Wang ら（2023、大阪大）</td><td>1 人の術者 2,310 本</td><td>19.4 秒（手術時間の約 6.4%）。映像なしの方法は 54.9 秒</td></tr>
+<tr><td>自分の試し（2026-11-30）</td><td>Cataract-1K test 24 本</td><td>過去だけの TCN で 0.85 分、映像なしは 1.29 分（正解フェーズでも 0.84 分）</td></tr>
+</table>
+<div class="q"><div class="en">“The latter metric is of clinical relevance in cataract surgery, as it highlights an appropriate time to prepare the following patient for surgery.”</div>
+<div class="ja">後者の指標（Hydrodissection の終わりの時点の誤差）は白内障手術で臨床的に意味がある。次の患者の手術準備を始めるのにちょうどよい時点を示すからである。</div>
+<div class="src">［CataNet, arXiv 2106.11048 3.2 節（HTML 版、ページ番号なし）・未登録］</div></div>
+<div class="q"><div class="en">“In our experiments, the lowest MAE of 19.4 s (equal to about 6.4% of the mean surgical time) is achieved by our best-trained model for the independent test data of the main target surgeon.”</div>
+<div class="ja">実験では、主な対象の術者の独立したテストデータで、最も良く学習したモデルが最小の MAE 19.4 秒（平均手術時間の約 6.4%）を達成した。</div>
+<div class="src">［2023_wang_realtime p.1］</div></div>
+
+<h3>5.3 技能評価・教育（skill assessment / training）</h3>
+<p>Tabuchi ら 2026：新人の合併症率から 4 つの習熟段階。535 例未満の術者が全合併症の 40.9%。AI を教育の助けとして挙げる：</p>
+<div class="q"><div class="en">“In such environments, alternative approaches-including the use of surgical simulators, artificial intelligence (AI)-based assessment tools, and remote supervision-could help mitigate the risks associated with novice surgeons’ learning curves.”</div>
+<div class="ja">そうした環境では、手術シミュレーター、AI による評価ツール、遠隔での指導といった別の方法が、新人の術者の習熟曲線にともなう危険を減らす助けになりうる。</div>
+<div class="src">［2026_tabuchi_four p.8］</div></div>
+<div class="q"><div class="en">“Trainees consistently express a desire for more frequent, objective, and granular feedback to complement real-time preceptor guidance”</div>
+<div class="ja">研修医は、指導医のその場での指導を補うために、より頻繁で、客観的で、細かいフィードバックを一貫して望んでいる。</div>
+<div class="src">［2026_xiang_distilled p.2］</div></div>
+
+<h3>5.4 安全確認と「実際に使われるか」</h3>
+<div class="q"><div class="en">“The issue of unlearned IOLs in 7.3% of cases highlights a significant challenge in keeping AI systems relevant in the rapidly evolving field of ophthalmic surgery.”</div>
+<div class="ja">7.3% の症例で学習していない眼内レンズが使われたという問題は、変化の速い眼科手術の分野で AI を使える状態に保ち続けることの大きな課題を示している。</div>
+<div class="src">［2024_tabuchi_largescale p.8］（取り違え防止 AI、37,529 件）</div></div>
+<div class="q"><div class="en">“non-utilisation fell from 0.52% (98/18 669) to 0.17% (33/18 910)—a 66.8% relative reduction”</div>
+<div class="ja">（警告の表示を変えると）AI が使われなかった割合は 0.52% から 0.17% に下がった（相対的に 66.8% の減少）。</div>
+<div class="src">［2026_tabuchi_visual p.1］</div></div>
+
+<h3>5.5 見返し・検索・記録（post-operative review）</h3>
+<p>工程で動画を探す・比べる（Surch 2023）、工程ごとの評価でも全体と同じくらい信頼できる（ICO-OSCAR 2023）、工程ごとの時間から自動評価（PhacoTrainer 2025）などがある。【メモのみ、いずれも PDF 未確認】</p>
+
+<h2>6. 医師から見た課題</h2>
+<div class="q"><div class="en">“Among 181 validation-applicable included studies, internal testing was the most frequent highest-maturity category (123/181, 68.0%), followed by external testing (33/181, 18.2%), prospective single-center evaluation (6/181, 3.3%), and prospective multicenter evaluation (2/181, 1.1%)”</div>
+<div class="ja">検証の対象となる 181 本のうち、検証の成熟度が最も高い段階として最も多かったのは内部での検証（123 本、68.0%）で、次いで外部での検証（33 本、18.2%）、前向きの単施設の評価（6 本、3.3%）、前向きの多施設の評価（2 本、1.1%）だった。</div>
+<div class="src">［2026_tjokrovonco_artificial p.1］</div></div>
+<div class="q"><div class="en">“Prospective testing of locked models across different surgeons, institutions, microscope systems, and levels of case complexity remains necessary before routine clinical implementation.”</div>
+<div class="ja">日常の臨床に入れる前に、固定したモデルを、異なる術者・施設・顕微鏡・症例の難しさで前向きに試すことが、まだ必要である。</div>
+<div class="src">［2026_tjokrovonco_artificial p.10］</div></div>
+<div class="q"><div class="en">“External validation should evaluate clinically relevant distribution shifts, including different institutions, populations, devices, surgeons, and workflows.”</div>
+<div class="ja">外部での検証では、異なる施設・患者集団・機器・術者・ワークフローなど、臨床的に意味のある分布のずれを評価すべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Layer 2 is explicit local policy: thresholds, report style, workflow routing and follow-up rules that differ legitimately between institutions and must be versioned and auditable rather than hidden in weights.”</div>
+<div class="ja">第 2 層は、明示された施設ごとの方針である。しきい値、報告の形式、ワークフローの振り分け、経過観察の規則は、施設ごとに違って当然のものであり、モデルの重みに隠すのではなく、版を管理し監査できるようにしなければならない。</div>
+<div class="src">［2026_tabuchi_grounded p.3］（網膜の AI が題材）</div></div>
+<p>Zhang 2026（眼科医の総説）は、工程認識がすでに高い正解率に達したと書く：</p>
+<div class="q"><div class="en">“Deep-learning systems trained on large, annotated cataract-surgery video datasets now identify key operative phases … with frame-level accuracies above 90%”</div>
+<div class="ja">大規模でラベル付きの白内障手術動画で学習した深層学習システムは、今では主要な工程を……フレーム単位で 90% を超える正解率で見分ける。</div>
+<div class="src">［2026_zhang_advances、AI の章（PMC の XML から。ページ番号なし）］</div></div>
+
+<h2>7. まだ空いていそうなところ <span class="guess">【推測】</span></h2>
+<ul class="guess">
+<li><b>揺れ・遅れが下流の用途に与える影響</b>：残り時間・通知の時刻・工程の時間の誤差を、揺れや遅れを変えて測った研究は見つかっていない（research_notes の調査）。11-30 の試しでは、今の TCN の揺れは残り時間にほとんど効かず、ResNet50 だけのような揺れの多いモデルで終盤の誤差が大きくなった。</li>
+<li><b>同じ動画に付いた 2 種類のラベル</b>：Cataract-1K の 13 工程と Ali 2026 の 10 手順の両方で手法を確かめる・違いを吸収する研究は見つかっていない（検索 6 回の範囲）。</li>
+<li><b>施設をまたいだ白内障の工程認識</b>：Cataract-LMM 以外にほとんどない。医師の総説が最も求めている点。</li>
+<li><b>正解の工程を入れた場合と予測した工程を入れた場合の比較</b>：下流の研究（残り時間など）でほぼ行われていない。</li>
+</ul>
+
+<h2>8. 用語集（この分野でよく出る英語）</h2>
+<table>
+<tr><th>日本語</th><th>English</th><th>日本語</th><th>English</th></tr>
+<tr><td>工程認識 / 手順認識</td><td>surgical phase / step recognition</td><td>待機（器具の持ち替え）</td><td>idle phase</td></tr>
+<tr><td>行動区分</td><td>temporal action segmentation</td><td>リアルタイムの（過去だけ）</td><td>online / causal</td></tr>
+<tr><td>細切れの誤り・揺れ</td><td>over-segmentation / jitter</td><td>時間方向の安定性</td><td>temporal stability</td></tr>
+<tr><td>境界のあいまいさ</td><td>boundary ambiguity</td><td>遅れた応答</td><td>delayed response</td></tr>
+<tr><td>移動平均</td><td>moving average</td><td>後処理</td><td>post-processing</td></tr>
+<tr><td>人どうしの一致度</td><td>inter-annotator agreement</td><td>疑似ラベル</td><td>pseudo label</td></tr>
+<tr><td>時点だけのラベル</td><td>timestamp supervision</td><td>能動学習</td><td>active learning</td></tr>
+<tr><td>基盤モデル</td><td>foundation model</td><td>知識蒸留</td><td>knowledge distillation</td></tr>
+<tr><td>領域のずれ / 分布のずれ</td><td>domain shift / distribution shift</td><td>汎化</td><td>generalization</td></tr>
+<tr><td>内部 / 外部での検証</td><td>internal / external validation</td><td>前向きの多施設の評価</td><td>prospective multicenter evaluation</td></tr>
+<tr><td>固定したモデル</td><td>locked model</td><td>実際に使う場面</td><td>deployment</td></tr>
+<tr><td>手術の残り時間</td><td>remaining surgery duration (RSD)</td><td>平均絶対誤差</td><td>mean absolute error (MAE)</td></tr>
+<tr><td>習熟曲線</td><td>learning curve</td><td>研修医</td><td>trainee / resident</td></tr>
+<tr><td>技能評価</td><td>skill assessment</td><td>上限の参考値</td><td>oracle (performance reference)</td></tr>
+</table>
+
+<h2>出典（papers/ の引用キー）</h2>
+<p class="meta">2019_morita_realtime, 2020_morita_realtime, 2022_fang_global, 2022_kiuchi_deep, 2023_ding_less, 2023_oshika_aieye, 2023_shah_glsformer, 2023_wang_realtime, 2024_ghamsarian_cataract1k, 2024_li_deep, 2024_tabuchi_largescale, 2024_zhong_onlinetas, 2025_shah_stepal, 2026_ahmadi_cataractlmm, 2026_ali_labels, 2026_chen_dsted, 2026_spencer_dataefficient, 2026_tabuchi_four, 2026_tabuchi_grounded, 2026_tabuchi_visual, 2026_tjokrovonco_artificial, 2026_xiang_distilled, 2026_zhang_advances。未登録：CataNet（Marafioti ら, arXiv 2106.11048）、MultiBypass140（Lavanchy ら, arXiv 2312.11250）。メモのみ：2016_twinanda_endonet, 2020_czempiel_tecno, 2021_bertasius_space, 2023_kim_surch, 2023_tbd_icooscarparts, 2025_tbd_phacotrainerratings, 2026_guo_ttdf。</p>
+</body></html>
