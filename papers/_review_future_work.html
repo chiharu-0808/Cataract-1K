@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>今後必要な研究のまとめ</title>
+<style>
+body{font-family:'Yu Gothic','Meiryo',sans-serif;font-size:10.2pt;line-height:1.58;margin:0;color:#111}
+h1{font-size:15pt;border-bottom:2px solid #333;padding-bottom:4px;margin-bottom:4px}
+h2{font-size:12.5pt;margin-top:20px;border-left:5px solid #2a6;padding-left:6px;page-break-after:avoid}
+h3{font-size:11pt;margin:14px 0 4px;page-break-after:avoid;border-bottom:1px dotted #999}
+table{border-collapse:collapse;width:100%;margin:6px 0;font-size:9pt}
+th,td{border:1px solid #999;padding:2px 4px;vertical-align:top}th{background:#eef}
+tr{page-break-inside:avoid}
+.q{margin:5px 0 7px 10px;padding:4px 8px;border-left:3px solid #4a7fc1;background:#f5f8fc;page-break-inside:avoid}
+.q .en{font-family:'Segoe UI','Arial',sans-serif;font-size:9.5pt;color:#123}
+.q .ja{font-size:9.5pt;color:#333;margin-top:2px}
+.q .src{font-size:8.5pt;color:#666;text-align:right}
+.meta{color:#555;font-size:9pt}.note{border:1px solid #c90;background:#fff8e8;padding:6px 8px;font-size:9.5pt;margin:8px 0}
+.guess{color:#8a4b00}.c{text-align:center}
+.gapbox{border:1px solid #b77;background:#fff6f6;padding:5px 9px;margin:8px 0;page-break-inside:avoid}
+@page{size:A4;margin:14mm}
+</style></head><body>
+
+<h1>今後必要な研究：レビュー・報告書・先行研究の「今後の課題」と「限界」のまとめ</h1>
+<p class="meta">2026-12-07 作成（Claude）。papers/ にある PDF の本文から、「Future work / future research」「Limitation」「〜が必要」「今後の課題」にあたる文を取り出し、テーマごとに整理した。</p>
+
+<div class="note"><b>読み方</b>
+<ul style="margin:2px 0">
+<li>引用は <b>英語の原文 → 日本語訳 → ［引用キー p.ページ］</b>。どれも手元の PDF の本文と照合した（Zhang 2026 だけは PMC の XML で、ページ番号なし）。日本語の報告書はそのまま引用した。</li>
+<li>1〜3 節は<b>論文に書かれていること</b>。4 節の「まだされていない研究」は、それをもとにした <span class="guess">【推測】</span>（Claude の解釈）。</li>
+<li>対象は papers/ に PDF がある論文だけ。手元にない論文（CataNet、TeCNO、MultiBypass140 など）は含めていない。</li>
+</ul></div>
+
+<h2>1. 使った資料</h2>
+<table>
+<tr><th>種類</th><th>引用キー</th><th>中身</th><th>著者の立場</th></tr>
+<tr><td rowspan="4">眼科医のレビュー・報告書</td><td>2026_tjokrovonco_artificial</td><td>白内障 AI 185 本のスコーピングレビュー（BMC Ophthalmol）</td><td>医者</td></tr>
+<tr><td>2026_zhang_advances</td><td>白内障手術の進歩の総説（Curr Opin Ophthalmol）</td><td>医者</td></tr>
+<tr><td>2026_tabuchi_grounded</td><td>眼科 AI の設計の提案（網膜が題材）</td><td>医者</td></tr>
+<tr><td>2023_oshika_aieye</td><td>厚労科研『AIの眼』令和 4 年度報告書</td><td>混合（眼科医中心）</td></tr>
+<tr><td rowspan="6">臨床の研究（眼科）</td><td>2024_tabuchi_largescale</td><td>取り違え防止 AI の実臨床 37,529 件</td><td>医者</td></tr>
+<tr><td>2026_tabuchi_four</td><td>新人の合併症率から 4 つの習熟段階</td><td>医者</td></tr>
+<tr><td>2022_kiuchi_deep</td><td>取り違え防止 AI を別の病院へ導入</td><td>医者</td></tr>
+<tr><td>2020_morita_realtime</td><td>手術中の問題のリアルタイム検出</td><td>混合</td></tr>
+<tr><td>2026_xiang_distilled</td><td>知識蒸留による軽い手順認識（Stanford 眼科）</td><td>医者</td></tr>
+<tr><td>2023_wang_realtime</td><td>手術の残り時間のリアルタイム推定</td><td>混合</td></tr>
+<tr><td rowspan="5">白内障の工程認識・データ</td><td>2022_fang_global</td><td>GL-MSTCN（工程認識）</td><td>混合</td></tr>
+<tr><td>2026_ali_labels</td><td>Cataract-1K の手順ラベル</td><td>混合</td></tr>
+<tr><td>2024_ghamsarian_cataract1k</td><td>Cataract-1K の元論文</td><td>混合</td></tr>
+<tr><td>2026_spencer_dataefficient</td><td>基盤モデルの特徴の比較（SICS）</td><td>工学系</td></tr>
+<tr><td>2026_ahmadi_cataractlmm</td><td>Cataract-LMM（2 施設 3,000 本）</td><td>混合</td></tr>
+<tr><td rowspan="4">手法・総説（工学系）</td><td>2024_li_deep</td><td>手術ワークフロー解析の総説（Artificial Intelligence Review）</td><td>混合</td></tr>
+<tr><td>2024_zhong_onlinetas</td><td>オンラインの行動区分（料理の動画）</td><td>工学系</td></tr>
+<tr><td>2023_ding_less</td><td>時点だけのラベルで工程認識</td><td>混合</td></tr>
+<tr><td>2024_satyanaik_optimizing</td><td>施設をまたぐ汎化（腹腔鏡）</td><td>混合</td></tr>
+</table>
+
+<h2>2. 今後の課題のテーマと、どの資料が挙げているか</h2>
+<table>
+<tr><th>テーマ</th><th>挙げている資料</th><th class="c">数</th></tr>
+<tr><td>T1. 別の施設・術者・機器での検証、前向き・多施設の評価</td><td>Tjokrovonco、大鹿班 R4、Tabuchi 2024、Tabuchi 2026 four、Fang、Ali、Wang、Xiang、Satyanaik、Spencer、Li</td><td class="c">11</td></tr>
+<tr><td>T2. 臨床で使えるか（運用・遅延・機器・費用・使われるか）</td><td>Tjokrovonco、Tabuchi grounded、大鹿班 R4、Tabuchi 2024、Kiuchi、Xiang、Li</td><td class="c">7</td></tr>
+<tr><td>T3. ラベルの定義・境界・アノテーターのばらつき</td><td>大鹿班 R4、Li、Ali、Spencer、Ding、Xiang</td><td class="c">6</td></tr>
+<tr><td>T4. 時間方向のモデル・揺れと遅れ・区間の評価指標</td><td>Li、Xiang、Spencer、OnlineTAS、Fang</td><td class="c">5</td></tr>
+<tr><td>T5. 対象の広げ方（合併症のある症例、予測の対象の明確化）</td><td>Tjokrovonco、Zhang、Ali、Ghamsarian、Tabuchi 2026 four</td><td class="c">5</td></tr>
+<tr><td>T6. 使い始めた後の更新・新しい機器への適応</td><td>Tjokrovonco、Tabuchi 2024</td><td class="c">2</td></tr>
+<tr><td>T7. 医師の判断基準に合わせる（警告の時刻など）</td><td>Morita 2020、Tabuchi grounded</td><td class="c">2</td></tr>
+<tr><td>T8. 教育：研修医ごと・指導医の影響、経験の浅い術者</td><td>Tabuchi 2026 four、Wang、Ahmadi</td><td class="c">3</td></tr>
+<tr><td>T9. 先の予測（anticipation）・言語との組み合わせ</td><td>Li、Xiang</td><td class="c">2</td></tr>
+</table>
+
+<h2>3. テーマごとの原文</h2>
+
+<h3>T1. 別の施設・術者・機器での検証、前向き・多施設の評価</h3>
+<div class="q"><div class="en">“Future research should prioritize multimodal preoperative surgical-complexity prediction, independent external testing, and prospective multicenter evaluation of locked models.”</div>
+<div class="ja">今後の研究は、複数の種類のデータを使った術前の手術の難しさの予測、独立した外部での検証、固定したモデルの前向きの多施設での評価を優先すべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.2］</div></div>
+<div class="q"><div class="en">“Real-time multicenter evaluation across surgeons, equipment, workflows, and case complexity”</div>
+<div class="ja">術者・機器・ワークフロー・症例の難しさをまたいだ、リアルタイムの多施設での評価（手術中の AI で足りないもの）</div>
+<div class="src">［2026_tjokrovonco_artificial p.12、表 2］</div></div>
+<div class="q"><div class="en">“In future work, we intend to include a wider range of data from different surgeons and different hospitals.”</div>
+<div class="ja">今後は、異なる術者・異なる病院のより幅広いデータを含めるつもりである。</div>
+<div class="src">［2022_fang_global p.10］（白内障の工程認識）</div></div>
+<div class="q"><div class="en">“External validation with videos from other sources, recording devices, or institutions was not performed.”</div>
+<div class="ja">ほかの出どころ・録画機器・施設の動画での外部検証は行っていない。</div>
+<div class="src">［2026_ali_labels p.9］（Cataract-1K の手順ラベル）</div></div>
+<div class="q"><div class="en">“Future work should combine domain-tailored pretraining approaches with distillation, incorporate lightweight temporal modeling, and validate performance across diverse clinical environments to advance both accuracy and usability.”</div>
+<div class="ja">今後は、領域に合わせた事前学習と蒸留を組み合わせ、軽い時間方向のモデルを取り入れ、さまざまな臨床の環境で性能を確かめて、正確さと使いやすさの両方を高めるべきである。</div>
+<div class="src">［2026_xiang_distilled p.9］</div></div>
+<div class="q"><div class="en">“Future research should focus on multicentre prospective studies, cost-effectiveness analyses and developing adaptive AI models to address evolving surgical techniques and equipment.”</div>
+<div class="ja">今後の研究は、多施設の前向き研究、費用対効果の分析、そして変わっていく手術手技や機器に対応できる適応型の AI モデルの開発に焦点を当てるべきである。</div>
+<div class="src">［2024_tabuchi_largescale p.9］</div></div>
+<div class="q"><div class="en">“Future prospective studies are needed to validate these findings and to investigate whether the speed of experience acquisition impacts not only surgical outcomes but also the quality of intraoperative teaching.”</div>
+<div class="ja">この結果を確かめ、経験を積む速さが手術の成績だけでなく術中の指導の質にも影響するかを調べるには、今後の前向き研究が必要である。</div>
+<div class="src">［2026_tabuchi_four p.8］</div></div>
+<div class="q"><div class="en">“We will add more surgeons for future studies with various experiences, especially less experienced surgeons.”</div>
+<div class="ja">今後の研究では、さまざまな経験の術者、特に経験の浅い術者を加える。</div>
+<div class="src">［2023_wang_realtime p.9］（残り時間）</div></div>
+<div class="q"><div class="en">“Future work should seek to extensively validate these findings on various surgical procedures and tasks and to extend these findings to other settings including UDA and Federated Learning.”</div>
+<div class="ja">今後は、この結果をさまざまな手術とタスクで広く確かめ、教師なしの領域適応（UDA）や連合学習などの設定にも広げるべきである。</div>
+<div class="src">［2024_satyanaik_optimizing p.7］（腹腔鏡、施設をまたぐ汎化）</div></div>
+<div class="q"><div class="en">“Future work should evaluate CataractFT more broadly across datasets and settings, better disentangle dependence on visible instruments versus broader operative context, and develop stronger temporal models and temporal-smoothness controls under adaptation.”</div>
+<div class="ja">今後は、CataractFT をより多くのデータと設定で評価し、見えている器具への依存と、より広い手術の文脈への依存をよりよく切り分け、適応のもとでより強い時間方向のモデルと、時間方向の滑らかさの制御を作るべきである。</div>
+<div class="src">［2026_spencer_dataefficient p.7］</div></div>
+<div class="q"><div class="en">“Differences between public datasets and real-world scenarios affect generalization”</div>
+<div class="ja">公開データと実際の場面の違いが汎化に影響する。</div>
+<div class="src">［2024_li_deep p.28、表 5］</div></div>
+
+<h3>T2. 臨床で使えるか（運用・遅延・機器・費用・使われるか）</h3>
+<div class="q"><div class="en">“A key translational priority is progression from model development toward independent and prospective evaluation of locked systems.”</div>
+<div class="ja">臨床に移すうえでの重要な優先事項は、モデルの開発から、固定したシステムの独立した前向きの評価へ進むことである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Prospective studies should assess not only technical discrimination but also calibration, failure modes, usability, clinical decision consequences, workflow integration, and patient outcomes.”</div>
+<div class="ja">前向きの研究では、技術的な識別の性能だけでなく、確率の較正、失敗のしかた、使いやすさ、臨床の判断への影響、ワークフローへの組み込み、患者の結果も評価すべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Grounded clinical AI should be evaluated in four domains: visual truth (are findings located correctly?), language faithfulness (does every clinical statement correspond to displayed evidence?), clinical safety (what happens when the system is wrong, and does it abstain?) and workflow value (does it reduce avoidable information work?).”</div>
+<div class="ja">根拠に基づく臨床 AI は 4 つの面で評価すべきである：見た目の正しさ（所見の位置は正しいか）、言葉の忠実さ（臨床的な記述はすべて示された根拠に対応しているか）、臨床の安全（システムが間違えたら何が起きるか、答えを控えるか）、ワークフローの価値（避けられる情報の作業を減らすか）。</div>
+<div class="src">［2026_tabuchi_grounded p.5］</div></div>
+<div class="q"><div class="en">“Future work should evaluate end-to-end latency and resource use on representative deployment hardware and in complete clinical video workflows”</div>
+<div class="ja">今後は、実際に使う代表的な機器と、臨床の動画のワークフロー全体の中で、端から端までの遅延と資源の使用量を評価すべきである。</div>
+<div class="src">［2026_xiang_distilled p.8］</div></div>
+<div class="q"><div class="en">“Comprehensive evaluation is required for model deployment, such as inference efficiency, malfunction rate, clinical value, etc”</div>
+<div class="ja">モデルを実際に使うには、推論の効率、誤作動の率、臨床的な価値などの総合的な評価が必要である。</div>
+<div class="src">［2024_li_deep p.28、表 5］</div></div>
+<div class="q"><div class="en">“Third, we only assessed the authentication rate and accuracy of three parameters, and other factors were not evaluated, such as time and effort required for the implementation of this system.”</div>
+<div class="ja">第三に、3 つの項目の認証率と正確さだけを評価し、このシステムの導入に必要な時間や手間などの他の要素は評価していない。</div>
+<div class="src">［2022_kiuchi_deep p.6］</div></div>
+<div class="q"><div class="ja">「今後、何らかのAIを横展開する際に、状況毎に新規開発を行うことは現実的ではない。電子カルテや手術室管理システムの相互運用性を推進し、IOL情報の伝達フローの標準化などが必要である。」</div>
+<div class="src">［2023_oshika_aieye p.6］</div></div>
+<div class="q"><div class="en">“We recommend that future research perform similar economic evaluations using cost data from multiple countries”</div>
+<div class="ja">今後の研究では、複数の国の費用のデータを使って同様の経済的な評価を行うことを勧める。</div>
+<div class="src">［2024_tabuchi_largescale p.8］</div></div>
+
+<h3>T3. ラベルの定義・境界・アノテーターのばらつき</h3>
+<div class="q"><div class="en">“Inappropriate phase or step definitions will introduce noise into datasets”</div>
+<div class="ja">不適切な工程・手順の定義は、データにノイズを持ち込む。</div>
+<div class="src">［2024_li_deep p.28、表 5］</div></div>
+<div class="q"><div class="en">“Because only one released annotation stream is available per video, inter-rater annotation noise cannot be quantified directly and remains a limitation.”</div>
+<div class="ja">公開されているラベルは各動画に 1 系統だけなので、アノテーターによるラベルのばらつきを直接は測れず、これは限界として残る。</div>
+<div class="src">［2026_spencer_dataefficient p.2］</div></div>
+<div class="q"><div class="en">“Inter-annotator agreement was estimated on only 50 multiply-annotated videos while each of the remaining manually annotated videos was labeled by a single trained annotator.”</div>
+<div class="ja">アノテーターどうしの一致度は、複数人がラベルを付けた 50 本だけで見積もり、残りの手作業のラベルは、訓練を受けた 1 人が付けた。</div>
+<div class="src">［2026_ali_labels p.9］</div></div>
+<div class="q"><div class="en">“The diffusion in our method assumes that the workflow is smooth without dramatic change and hardly any ambiguous frame occurs in the internal of phase”</div>
+<div class="ja">私たちの方法の（ラベルの）広げ方は、ワークフローが急に変わらず滑らかで、工程の内部にはあいまいなフレームがほとんどないことを前提にしている。</div>
+<div class="src">［2023_ding_less p.11］（限界の節。「今後はより包括的な時間の関係を調べる」と続く）</div></div>
+<div class="q"><div class="ja">「ID識別、左右認証、IOL認証いずれも境界例がほぼ存在しない離散値課題である。一方で通常の医学的診断課題はそのほぼすべてに境界例が存在する連続値課題である。」</div>
+<div class="src">［2023_oshika_aieye p.8］（取り違え防止 AI が偽陽性ゼロを達成できた理由の考察）</div></div>
+
+<h3>T4. 時間方向のモデル・揺れと遅れ・区間の評価指標</h3>
+<div class="q"><div class="en">“Excessive emphasis on consistency may result in delayed responses to real-time changes”</div>
+<div class="ja">一貫性（予測の安定）を重視しすぎると、リアルタイムの変化への反応が遅れることがある。</div>
+<div class="src">［2024_li_deep p.28、表 5］</div></div>
+<div class="q"><div class="en">“Segmental F1 score and edit score can evaluate over-segmentation and temporal order, but they are often ignored”</div>
+<div class="ja">区間単位の F1 スコアと edit スコアは、細切れの誤りや時間の順序を評価できるが、しばしば使われていない。</div>
+<div class="src">［2024_li_deep p.28、表 5］</div></div>
+<div class="q"><div class="en">“Beyond dataset limitations, our current framework relies on a frame-level classification paradigm without explicit temporal modeling.”</div>
+<div class="ja">データの限界に加え、今の枠組みは、明示的な時間方向のモデルを持たない、フレーム単位の分類の方式に頼っている。</div>
+<div class="src">［2026_xiang_distilled p.8］</div></div>
+<div class="q"><div class="en">“In this work, we only evaluate our approach on cooking videos, however, handling diverse and real-world videos may present several additional challenges. One common scenario involves interrupted actions, where a subject abruptly switches to a different action, leaving the ongoing action unfinished.”</div>
+<div class="ja">本研究では料理の動画でしか評価していないが、多様な実世界の動画を扱うには、さらにいくつかの課題がありうる。よくある場面の一つは中断された行動で、行っている行動を終えないまま突然別の行動に切り替わる場合である。</div>
+<div class="src">［2024_zhong_onlinetas p.10］（揺れを後処理で抑える方法。手術動画は試していない）</div></div>
+<div class="q"><div class="en">“The performance is not satisfactory for the recognition of similar frames without any surgical instruments and with less obvious crystalline lens changes (e.g., interstitial frames in the stage of changing instruments).”</div>
+<div class="ja">手術器具が映っておらず、水晶体の変化もはっきりしない似たフレーム（たとえば器具を持ち替える間のフレーム）の認識の性能は満足できるものではない。</div>
+<div class="src">［2022_fang_global p.10］（Cataract-1K の「待機（idle）」にあたる時間）</div></div>
+
+<h3>T5. 対象の広げ方（合併症のある症例、予測の対象の明確化）</h3>
+<div class="q"><div class="en">“Future studies should therefore define the prediction target explicitly rather than using “complexity” as an unspecified composite.”</div>
+<div class="ja">したがって今後の研究は、「難しさ」を中身のはっきりしない寄せ集めとして使うのではなく、予測の対象を明確に定めるべきである。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Early studies have trained neural networks on thousands of case videos to predict posterior capsule rupture; some success has been reported, although these models are not yet in clinical use”</div>
+<div class="ja">初期の研究では、数千例の動画でニューラルネットワークを学習して後嚢破損を予測し、ある程度の成功が報告されているが、これらのモデルはまだ臨床では使われていない。</div>
+<div class="src">［2026_zhang_advances、AI の章］</div></div>
+<div class="q"><div class="en">“The videos in the Cataract-1K dataset show simple, uncomplicated cataract surgery.”</div>
+<div class="ja">Cataract-1K の動画は、単純で合併症のない白内障手術である。</div>
+<div class="src">［2026_ali_labels p.9］（限界の節）</div></div>
+<div class="q"><div class="en">“Furthermore, we provide a small subset of surgeries with two major irregularities, including “pupil reaction” and “IOL rotation,” to support further research on irregularity detection in cataract surgery.”</div>
+<div class="ja">さらに、「瞳孔の反応」と「眼内レンズの回転」という 2 つの主な異常を含む手術の小さなサブセットを提供し、白内障手術の異常検出の今後の研究を支える。</div>
+<div class="src">［2024_ghamsarian_cataract1k p.2］</div></div>
+<div class="q"><div class="en">“Future studies examining broader complication profiles, including postoperative outcomes, would certainly complement our findings but would require different study designs with more intensive follow-up protocols.”</div>
+<div class="ja">術後の結果を含め、より広い合併症を調べる今後の研究は、私たちの結果を補うだろうが、より手厚い経過観察を伴う別の研究デザインが必要になる。</div>
+<div class="src">［2026_tabuchi_four p.7］</div></div>
+
+<h3>T6. 使い始めた後の更新・新しい機器への適応</h3>
+<div class="q"><div class="en">“Postdeployment monitoring will also be necessary because performance may deteriorate when models encounter new populations, equipment, clinical practices, or changing data distributions.”</div>
+<div class="ja">モデルが新しい患者集団・機器・診療のやり方・変化するデータの分布に出会うと性能が落ちうるので、使い始めた後の監視も必要になる。</div>
+<div class="src">［2026_tjokrovonco_artificial p.14］</div></div>
+<div class="q"><div class="en">“Future iterations of the system will aim to implement a more dynamic update process to address this limitation.”</div>
+<div class="ja">今後のシステムでは、この限界に対処するため、より動的な更新の仕組みを入れることを目指す。</div>
+<div class="src">［2024_tabuchi_largescale p.8］（学習していない新しいレンズが 7.3% で、更新が遅れたことへの対応）</div></div>
+
+<h3>T7. 医師の判断基準に合わせる（警告の時刻など）</h3>
+<div class="q"><div class="en">“The proposed method therefore must be refined so that its criteria can be as close as possible to those of experienced ophthalmologists.”</div>
+<div class="ja">したがって提案法は、その（問題を判断する）基準ができるだけ経験のある眼科医の基準に近くなるよう改良しなければならない。</div>
+<div class="src">［2020_morita_realtime p.13］（AI の警告が眼科医より 1 分以上早いことが多かった）</div></div>
+
+<h3>T8. 教育：研修医ごと・指導医の影響、経験の浅い術者</h3>
+<div class="q"><div class="en">“A further limitation is the absence of trainee-specific learning curves and quantified supervisor effects.”</div>
+<div class="ja">さらなる限界は、研修医ごとの習熟曲線がないことと、指導医の影響を数値にしていないことである。</div>
+<div class="src">［2026_tabuchi_four p.8］</div></div>
+<div class="q"><div class="en">“Further research is warranted to evaluate the effectiveness and scalability of these technologies in diverse training environments.”</div>
+<div class="ja">（AI による評価や遠隔の指導などの）こうした技術の効果と広げやすさを、さまざまな研修の環境で評価する研究がさらに必要である。</div>
+<div class="src">［2026_tabuchi_four p.8］</div></div>
+<div class="q"><div class="en">“the Cataract-LMM dataset retains its full continuous overall scores and six individual rubric indicators, thus supporting diverse benchmarking formulations by future researchers, such as (i) regression on continuous scores, (ii) multi-class skill categorization via expert-defined thresholds or data-driven clustering, and (iii) objective assessment using motion-derived kinematic features.”</div>
+<div class="ja">Cataract-LMM には連続値の総合点と 6 つの評価項目がそのまま残っており、今後の研究者が、(i) 連続値の点数の回帰、(ii) 専門家が決めたしきい値やデータからのクラスタリングによる技能の多クラス分類、(iii) 動きから得た運動学的な特徴による客観的な評価、などさまざまな形でベンチマークできる。</div>
+<div class="src">［2026_ahmadi_cataractlmm p.9］</div></div>
+
+<h3>T9. 先の予測（anticipation）・言語との組み合わせ</h3>
+<div class="q"><div class="en">“Most existing research in surgical workflow analysis has focused on real-time recognition of the current or previous state.”</div>
+<div class="ja">手術ワークフロー解析の既存の研究のほとんどは、現在や過去の状態のリアルタイムの認識に集中してきた。</div>
+<div class="src">［2024_li_deep p.35］（5.7.1「手術の行動の先の予測」。今後の方向として挙げる）</div></div>
+<div class="q"><div class="en">“extending language-supervised pretraining to sequential cataract surgery videos, with annotation of each surgical step with a clinical description, represents a promising future direction”</div>
+<div class="ja">言語を教師にした事前学習を、手順ごとに臨床的な説明を付けた白内障手術の動画の系列に広げることは、有望な今後の方向である。</div>
+<div class="src">［2026_xiang_distilled p.8］</div></div>
+
+<h2>4. まだされていない、今後必要な研究 <span class="guess">【推測】</span></h2>
+<p class="guess">3 節の「今後の課題」と、手元の論文一覧・これまでの調査（research_notes/フェーズ認識の精度以外の要件/）で「やっている研究が見つかっていない」ものを照らし合わせた。検索の範囲は限られているので、「誰もやっていない」とは断定できない。</p>
+
+<div class="gapbox"><b>G1. 白内障の工程認識を、別の施設・術者・顕微鏡で評価する（特に過去だけを見るモデル）</b>
+<ul class="guess"><li>根拠：T1（11 の資料）。医師側のレビューが最も強く求めている。</li>
+<li>現状：施設をまたいだ白内障の工程認識の結果は Cataract-LMM（施設 2 つ、過去の動画）くらい。前向き・リアルタイムの多施設の評価は見つかっていない。</li>
+<li>使えるデータ：Cataract-1K、Cataract-101、CATARACTS、SICS-155（工程の定義が違うので対応表が必要）。</li></ul></div>
+
+<div class="gapbox"><b>G2. 工程認識の誤り・揺れ・遅れが、用途の成績（工程ごとの時間、残り時間、警告の時刻）にどう響くかを測る</b>
+<ul class="guess"><li>根拠：T2（臨床の判断への影響を測るべき）、T4（安定を重視すると遅れる、区間の指標が使われていない）、T7（警告の時刻が医師とずれる）。</li>
+<li>現状：これまでの調査では、揺れや遅れを変えて下流の誤差を測った研究は見つかっていない。下流の研究で「正解の工程」と「予測した工程」を比べたものもほとんどない。</li>
+<li>自分の手がかり：11-30 の残り時間の試しで、正解の工程（0.84 分）と予測した工程（0.85〜1.10 分）を比べた。</li></ul></div>
+
+<div class="gapbox"><b>G3. ラベルの定義の違い・アノテーターのばらつきが、工程認識の評価に与える影響</b>
+<ul class="guess"><li>根拠：T3（定義が不適切だとノイズ、ラベルが 1 系統しかなくばらつきを測れない）。</li>
+<li>現状：同じ動画に 2 種類のラベル（Cataract-1K の 13 工程と Ali 2026 の 10 手順）が付いたデータで、手法の効果が両方で出るかを確かめた研究は見つかっていない（12-06 の検索 6 回の範囲）。</li></ul></div>
+
+<div class="gapbox"><b>G4. 合併症・異常のある手術、経験の浅い術者の手術での工程認識</b>
+<ul class="guess"><li>根拠：T5（Cataract-1K は合併症のない手術だけ）、T8（経験の浅い術者を加える、研修医ごとの曲線）。</li>
+<li>現状：教育や警告の対象は経験の浅い術者なのに、公開データの多くは合併症のない手術。CataComp-104（合併症 44 例）など、使えるデータは限られている。</li></ul></div>
+
+<div class="gapbox"><b>G5. 待機（器具の持ち替え）や中断など、工程の「間」の扱い</b>
+<ul class="guess"><li>根拠：T4（器具が映らないフレームの認識は不十分、中断された行動は課題）。森田 2019 も「CCC の後に何もしない時間」で終了の判定が遅れたと書いている。</li>
+<li>現状：待機を独立のクラスにするか、前後の工程に含めるかはデータごとにばらばら。</li></ul></div>
+
+<div class="gapbox"><b>G6. 実際に使う場面での評価（遅延・機器・使われるか・更新）</b>
+<ul class="guess"><li>根拠：T2・T6。軽量化の研究（Xiang）も、端から端までの遅延はまだ測っていない。</li>
+<li>現状：手術室での前向きの評価は、工程の表示についての Moorfields の研究（未取得、2025）くらいしか手がかりがない。卒研の範囲では、遅延の測定や、新しい機器（別の顕微鏡）が入ったときの落ち方の検証が現実的。</li></ul></div>
+
+<h2>用語集</h2>
+<table>
+<tr><th>日本語</th><th>English</th><th>日本語</th><th>English</th></tr>
+<tr><td>今後の研究</td><td>future work / future research</td><td>限界</td><td>limitation</td></tr>
+<tr><td>固定したモデル</td><td>locked model</td><td>前向きの多施設の評価</td><td>prospective multicenter evaluation</td></tr>
+<tr><td>臨床に移すこと</td><td>translation (translational)</td><td>費用対効果の分析</td><td>cost-effectiveness analysis</td></tr>
+<tr><td>端から端までの遅延</td><td>end-to-end latency</td><td>誤作動の率</td><td>malfunction rate</td></tr>
+<tr><td>アノテーターのばらつき</td><td>inter-rater annotation noise</td><td>一致度</td><td>inter-annotator agreement</td></tr>
+<tr><td>区間単位の F1</td><td>segmental F1 score</td><td>edit スコア</td><td>edit score</td></tr>
+<tr><td>中断された行動</td><td>interrupted actions</td><td>異常の検出</td><td>irregularity detection</td></tr>
+<tr><td>適応型の AI</td><td>adaptive AI model</td><td>使い始めた後の監視</td><td>postdeployment monitoring</td></tr>
+<tr><td>指導医の影響</td><td>supervisor effects</td><td>先の予測</td><td>anticipation</td></tr>
+<tr><td>相互運用性</td><td>interoperability</td><td>答えを控える</td><td>abstain</td></tr>
+</table>
+
+<h2>出典</h2>
+<p class="meta">すべて papers/ の引用キー。各論文の書誌情報は papers/refs.bib と各メモ（キー.md）にある。<br>
+2020_morita_realtime（J Clin Med 2020）、2022_fang_global（BioMed Eng OnLine 2022）、2022_kiuchi_deep（J Clin Med 2022）、2023_ding_less（IEEE TMI 2023）、2023_oshika_aieye（厚労科研 令和 4 年度報告書）、2023_wang_realtime（BMC Med Inform Decis Mak 2023）、2024_ghamsarian_cataract1k（Sci Data 2024）、2024_li_deep（Artif Intell Rev 2024）、2024_satyanaik_optimizing（IJCARS 2024）、2024_tabuchi_largescale（BMJ Qual Saf 2024）、2024_zhong_onlinetas（NeurIPS 2024）、2026_ahmadi_cataractlmm（Sci Data 2026）、2026_ali_labels（Sci Data 2026）、2026_spencer_dataefficient（arXiv 2026）、2026_tabuchi_four（Sci Rep 2026）、2026_tabuchi_grounded（BMJ Health Care Inform 2026）、2026_tjokrovonco_artificial（BMC Ophthalmol 2026）、2026_xiang_distilled（Front Digit Health 2026）、2026_zhang_advances（Curr Opin Ophthalmol 2026、PMC13236040）。</p>
+</body></html>
